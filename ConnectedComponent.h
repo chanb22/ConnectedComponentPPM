@@ -16,8 +16,16 @@ namespace BLLCHA013 {
             int ID;
             std::vector<std::pair<int, int>> pixels;
         public:
-            ConnectedComponent();
-            ~ConnectedComponent();
+            //ConnectedComponent(); // default constructor
+            //ConnectedComponent(); // custom constructor
+
+            //~ConnectedComponent(); // destructor
+
+            //ConnectedComponent(const ConnectedComponent &c); // copy constructor
+            //ConnectedComponent(ConnectedComponent &&c); // move constructor
+
+            //ConnectedComponent& operator=(const ConnectedComponent &rhs); // copy assignment operator
+            //ConnectedComponent& operator=(ConnectedComponent &&rhs); // move assignment operator
             
             int getNumPixels(void) const;
             int getID(void) const;
