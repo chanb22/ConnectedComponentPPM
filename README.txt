@@ -6,7 +6,7 @@ A program that takes an input image and finds connected components
 
 Usage instructions:
 -----------------------
-A Makefile is included. A compatible C++ compiler is required, such as GCC g++ or LLVM/clang clang++ supporting the C++11 standard.
+A Makefile is included. A compatible C++ compiler is required, such as GCC g++ or LLVM/clang clang++ supporting the C++14 standard.
 The Makefile assumes g++.
 
 To compile this software, run make in this directory. The software must be compiled in order to run.
