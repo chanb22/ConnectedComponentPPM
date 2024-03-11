@@ -12,16 +12,75 @@ PGMimageProcessor implementation file
 BLLCHA013::PGMimageProcessor::PGMimageProcessor() // default constructor
 {
     std::cout << "PGMimageProcessor: Default constructor called" << std::endl;
+    std::cout << "PGMimageProcessor: Default constructor finished" << std::endl;
 }
 
 BLLCHA013::PGMimageProcessor::PGMimageProcessor(std::string inputFileName) // custom constructor
 {
     std::cout << "PGMimageProcessor: Custom constructor called" << std::endl;
+
+    std::ifstream in(inputFileName, std::ios::binary);
+    if (!in) { // check if we could open the file
+        std::cerr << "Error: couldn't open input file " << inputFileName << "." << '\n';
+        exit(1);
+    }
+
+    // read the image header (should be P5)
+    std::string imageHeader;
+    in >> imageHeader >> std::ws;
+    if (imageHeader != "P5") {
+        std::cerr << "Error: only P5 PGM files are supported." << '\n';
+        exit(1);
+    }
+
+    // read and discard any comment lines
+    in >> imageHeader >> std::ws;
+    while (imageHeader[0] == '#') {
+        std::getline(in, imageHeader);
+        in >> imageHeader >> std::ws;
+    }
+
+    // read the image width and height
+    imageWidth = std::stoi(imageHeader); // convert to int
+    in >> imageHeight >> std::ws;
+    in >> imageHeader >> std::ws;
+
+    // check if the last part of the header was 255 (indicates max pixel value)
+    if (imageHeader != "255") {
+        // if not 255, something is wrong, this might not be a valid PGM file so exit now
+        std::cerr << "Error: PGM header seems to be malformed." << '\n';
+        exit(1);
+    }
+
+    // new 2D pointer char pixel data array to hold input image pixel data
+    image = new char*[imageHeight];
+    for (int i = 0; i < imageHeight; ++i) {
+        image[i] = new char[imageWidth];
+    }
+
+    // read in the input image pixel data
+    // using a single read() call for the entire image causes image corruption
+    // so instead read each row in one go
+    for (int i = 0; i < imageHeight; ++i) {
+        in.read(image[i], imageWidth);
+    }
+    in.close(); // close the file since we are done with it
+
+    std::cout << "PGMimageProcessor: Custom constructor finished" << std::endl;
 }
 
 BLLCHA013::PGMimageProcessor::~PGMimageProcessor() // destructor
 {
     std::cout << "PGMimageProcessor: Destructor called" << std::endl;
+
+    if (image != NULL) {
+        for (int i = 0; i < imageHeight; ++i) {
+            delete[] image[i]; // delete column
+        }
+        delete[] image; // delete row
+    }
+
+    std::cout << "PGMimageProcessor: Destructor finished" << std::endl;
 }
 
 BLLCHA013::PGMimageProcessor::PGMimageProcessor(const PGMimageProcessor& p) // copy constructor
@@ -38,6 +97,7 @@ BLLCHA013::PGMimageProcessor::PGMimageProcessor(const PGMimageProcessor& p) // c
 BLLCHA013::PGMimageProcessor::PGMimageProcessor(PGMimageProcessor&& p) : connectedComponents(std::move(p.connectedComponents)) // move constructor
 {
     std::cout << "PGMimageProcessor: Move constructor called" << std::endl;
+    std::cout << "PGMimageProcessor: Move constructor finished" << std::endl;
 }
 
 BLLCHA013::PGMimageProcessor& BLLCHA013::PGMimageProcessor::operator=(const BLLCHA013::PGMimageProcessor& rhs) // copy assignment operator
@@ -79,6 +139,10 @@ int BLLCHA013::PGMimageProcessor::extractComponents(unsigned char threshold, int
     */
    std::cout << "PGMimageProcessor: extractComponents() called" << std::endl;
 
+
+
+   std::cout << "PGMimageProcessor: extractComponents() finished" << std::endl;
+
    return connectedComponents.size();
 }
 
@@ -115,13 +179,24 @@ bool BLLCHA013::PGMimageProcessor::writeComponents(const std::string& outFileNam
     */
     std::cout << "PGMimageProcessor: writeComponents() called" << std::endl;
 
+    // blank out image (reusing allocated image memory)
+    for (int i = 0; i < imageHeight; ++i) {
+        for (int j = 0; j < imageWidth; ++j) {
+            image[i][j] = 0;
+        }
+    }
+
+    // [write components to image here]
+
     std::ofstream out(outFileName, std::ios::binary);
     out << "P5" << '\n';
     out << "# Created by BLLCHA013 findcomp program" << '\n';
-    out << "512" << ' ' << "512" << '\n';
+    out << imageWidth << ' ' << imageHeight << '\n';
     out << "255" << '\n';
 
-    //out.write();
+    for (int i = 0; i < imageHeight; ++i) {
+       out.write(image[i], imageWidth);
+    }
 
     out.close();
 
@@ -134,6 +209,7 @@ int BLLCHA013::PGMimageProcessor::getComponentCount(void) const
 {
     // return number of components
     std::cout << "PGMimageProcessor: getComponentCount() called" << std::endl;
+    std::cout << "PGMimageProcessor: getComponentCount() finished" << std::endl;
     return connectedComponents.size();
 }
 

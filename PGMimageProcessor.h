@@ -17,6 +17,8 @@ namespace BLLCHA013 {
     class PGMimageProcessor {
         private:
             std::vector<std::unique_ptr<BLLCHA013::ConnectedComponent>> connectedComponents;
+            char** image;
+            int imageWidth, imageHeight;
 
         public:
             PGMimageProcessor(); // default constructor
