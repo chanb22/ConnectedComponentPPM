@@ -14,7 +14,7 @@ int main (int argc, char *argv[]) {
     unsigned char threshold = 128;
     int minValidSize = 3;
     int maxValidSize = 512 * 512;
-    std::string inputFileName = "mona512.pgm";
+    std::string inputFileName = "camera.pgm";
     std::string outputFileName = "output.pgm";
 
     BLLCHA013::PGMimageProcessor imageProcessor(inputFileName);

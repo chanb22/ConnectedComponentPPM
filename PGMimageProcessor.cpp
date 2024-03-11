@@ -174,8 +174,11 @@ int BLLCHA013::PGMimageProcessor::extractComponents(unsigned char threshold, int
                         }
                     }
                 }
-                std::unique_ptr<BLLCHA013::ConnectedComponent> component(new BLLCHA013::ConnectedComponent(ID, pixels));
-                connectedComponents.push_back(std::move(component));
+                
+                if (pixels.size() >= minValidSize) {
+                    std::unique_ptr<BLLCHA013::ConnectedComponent> component(new BLLCHA013::ConnectedComponent(ID, pixels));
+                    connectedComponents.push_back(std::move(component));
+                }                
             }
         }
     }
@@ -225,7 +228,11 @@ bool BLLCHA013::PGMimageProcessor::writeComponents(const std::string& outFileNam
         }
     }
 
-
+    for (const std::unique_ptr<BLLCHA013::ConnectedComponent>& component : connectedComponents ) {
+        for (const std::pair<int, int>& pixelPair : component->getPixels()) {
+            image[pixelPair.first][pixelPair.second] = static_cast<unsigned char>(255);
+        }
+    }
 
     std::ofstream out(outFileName, std::ios::binary);
     out << "P5" << '\n';
