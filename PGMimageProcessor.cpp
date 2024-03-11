@@ -11,7 +11,7 @@ PGMimageProcessor implementation file
 
 BLLCHA013::PGMimageProcessor::PGMimageProcessor(std::string inputFileName)
 {
-
+    std::cout << "PGMimageProcessor: Constructor called" << std::endl;
 }
 
 int BLLCHA013::PGMimageProcessor::extractComponents(unsigned char threshold, int minValidSize)
@@ -22,6 +22,7 @@ int BLLCHA013::PGMimageProcessor::extractComponents(unsigned char threshold, int
        you store in your container (after discarding the undersize one)
        must be returned.
     */
+   std::cout << "PGMimageProcessor: extractComponents() called" << std::endl;
 }
 
 int BLLCHA013::PGMimageProcessor::filterComponentsBySize(int minSize, int maxSize)
@@ -31,6 +32,8 @@ int BLLCHA013::PGMimageProcessor::filterComponentsBySize(int minSize, int maxSiz
        obey the size criteria passed as arguments. The number remaining
        after this operation should be returned.
     */
+    std::cout << "PGMimageProcessor: filterComponentsBySize() called" << std::endl;
+
     std::vector<std::unique_ptr<BLLCHA013::ConnectedComponent>>::iterator ptr;
     for (ptr = connectedComponents.begin(); ptr != connectedComponents.end(); ptr++) {
         int numPixels = ptr->get()->getNumPixels();
@@ -38,6 +41,9 @@ int BLLCHA013::PGMimageProcessor::filterComponentsBySize(int minSize, int maxSiz
             connectedComponents.erase(ptr);
         }
     }
+
+    std::cout << "PGMimageProcessor: filterComponentsBySize() finished" << std::endl;
+
     return connectedComponents.size();
 }
 
@@ -47,6 +53,8 @@ bool BLLCHA013::PGMimageProcessor::writeComponents(const std::string &outFileNam
        (255=component pixel, 0 otherwise) and write this to outFileName as a
        valid PGM. The return value indicates success of operation.
     */
+    std::cout << "PGMimageProcessor: writeComponents() called" << std::endl;
+
     std::ofstream out(outFileName, std::ios::binary);
     out << "P5" << '\n';
     out << "# Created by BLLCHA013 findcomp program" << '\n';
@@ -56,17 +64,24 @@ bool BLLCHA013::PGMimageProcessor::writeComponents(const std::string &outFileNam
     //out.write();
 
     out.close();
+
+    std::cout << "PGMimageProcessor: writeComponents() finished" << std::endl;
+
+    return out.bad();
 }
 
 int BLLCHA013::PGMimageProcessor::getComponentCount(void) const
 {
     // return number of components
+    std::cout << "PGMimageProcessor: getComponentCount() called" << std::endl;
     return connectedComponents.size();
 }
 
 int BLLCHA013::PGMimageProcessor::getLargestSize(void) const
 {
     // return number of pixels in largest component
+    std::cout << "PGMimageProcessor: getLargestSize() called" << std::endl;
+
     int largest = connectedComponents.front().get()->getNumPixels();
     for (std::unique_ptr<BLLCHA013::ConnectedComponent> const &c : connectedComponents) {
         int numPixels = c.get()->getNumPixels();
@@ -74,11 +89,16 @@ int BLLCHA013::PGMimageProcessor::getLargestSize(void) const
             largest = numPixels;
         }
     }
+
+    std::cout << "PGMimageProcessor: getLargestSize() finished" << std::endl;
+
     return largest;
 }
 int BLLCHA013::PGMimageProcessor::getSmallestSize(void) const
 {
     // return number of pixels in smallest component
+    std::cout << "PGMimageProcessor: getSmallestSize() called" << std::endl;
+
     int smallest = connectedComponents.front().get()->getNumPixels();
     for (std::unique_ptr<BLLCHA013::ConnectedComponent> const &c : connectedComponents) {
         int numPixels = c.get()->getNumPixels();
@@ -86,6 +106,9 @@ int BLLCHA013::PGMimageProcessor::getSmallestSize(void) const
             smallest = numPixels;
         }
     }
+
+    std::cout << "PGMimageProcessor: getSmallestSize() finished" << std::endl;
+    
     return smallest;
 }
 
@@ -95,5 +118,9 @@ void BLLCHA013::PGMimageProcessor::printComponentData(const ConnectedComponent &
        see ConnectedComponent class;
        print out to std::cout: component ID, number of pixels
     */
+   std::cout << "PGMimageProcessor: printComponentData() called" << std::endl;
+
    std::cout << theComponent.getID() << ' ' << theComponent.getNumPixels() << '\n';
+
+   std::cout << "PGMimageProcessor: printComponentData() finished" << std::endl;
 }
