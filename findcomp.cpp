@@ -5,6 +5,7 @@ Driver file
 */
 
 #include "PGMimageProcessor.h"
+#include <iostream>
 
 int main (int argc, char *argv[]) {
     // instantiate single instance of PGMimageProcessor on stack
@@ -17,9 +18,11 @@ int main (int argc, char *argv[]) {
     std::string outputFileName = "output.pgm";
 
     BLLCHA013::PGMimageProcessor imageProcessor(inputFileName);
-    imageProcessor.extractComponents(threshold, minValidSize);
-    imageProcessor.filterComponentsBySize(minValidSize, maxValidSize);
+    int num = imageProcessor.extractComponents(threshold, minValidSize);
+    int remaining = imageProcessor.filterComponentsBySize(minValidSize, maxValidSize);
     imageProcessor.writeComponents(outputFileName);
+
+    std::cout << num << ' ' << remaining << '\n';
 
     return 0;
 }

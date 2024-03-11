@@ -8,6 +8,7 @@ PGMimageProcessor implementation file
 
 #include <iostream>
 #include <fstream>
+#include <queue>
 
 BLLCHA013::PGMimageProcessor::PGMimageProcessor() // default constructor
 {
@@ -139,7 +140,45 @@ int BLLCHA013::PGMimageProcessor::extractComponents(unsigned char threshold, int
     */
    std::cout << "PGMimageProcessor: extractComponents() called" << std::endl;
 
+    int ID = 0;
+    for (int i = 0; i < imageHeight; ++i) {
+        for (int j = 0; j < imageWidth; ++j) {
+            ++ID;
 
+            if (image[i][j] >= threshold) {
+                std::vector<std::pair<int, int>> pixels;
+
+                int xDirections[] = {-1, 1, 0, 0};
+                int yDirections[] = {0, 0, -1, 1};
+
+                std::queue<std::pair<int, int>> bfsQueue;
+                bfsQueue.push({i, j});
+                image[i][j] = static_cast<unsigned char>(0);
+
+                while (!bfsQueue.empty()) {
+                    std::pair<int, int> pixel = bfsQueue.front();
+                    bfsQueue.pop();
+
+                    pixels.push_back(pixel);
+
+                    for (int k = 0; k < 4; ++k) {
+                        int xNeighbour = pixel.first + xDirections[k];
+                        int yNeighbour = pixel.second + yDirections[k];
+
+                        if ((xNeighbour >= static_cast<unsigned char>(0)) && (xNeighbour < imageWidth)
+                        && (yNeighbour >= static_cast<unsigned char>(0)) && (yNeighbour < imageHeight)
+                        && (image[xNeighbour][yNeighbour] != static_cast<unsigned char>(0))
+                        && (image[xNeighbour][yNeighbour] >= threshold)) {
+                            bfsQueue.push({xNeighbour, yNeighbour});
+                            image[xNeighbour][yNeighbour] = static_cast<unsigned char>(0);
+                        }
+                    }
+                }
+                std::unique_ptr<BLLCHA013::ConnectedComponent> component(new BLLCHA013::ConnectedComponent(ID, pixels));
+                connectedComponents.push_back(std::move(component));
+            }
+        }
+    }
 
    std::cout << "PGMimageProcessor: extractComponents() finished" << std::endl;
 
@@ -182,11 +221,11 @@ bool BLLCHA013::PGMimageProcessor::writeComponents(const std::string& outFileNam
     // blank out image (reusing allocated image memory)
     for (int i = 0; i < imageHeight; ++i) {
         for (int j = 0; j < imageWidth; ++j) {
-            //image[i][j] = static_cast<unsigned char>(0);
+            image[i][j] = static_cast<unsigned char>(0);
         }
     }
 
-    // [write components to image here]
+
 
     std::ofstream out(outFileName, std::ios::binary);
     out << "P5" << '\n';

@@ -9,23 +9,23 @@ ConnectedComponent implementation file
 
 BLLCHA013::ConnectedComponent::ConnectedComponent() : ID(0), numPixels(0) // default constructor
 {
-    std::cout << "ConnectedComponent: Default constructor called" << std::endl;
-    std::cout << "ConnectedComponent: Default constructor finished" << std::endl;
+    //std::cout << "ConnectedComponent: Default constructor called" << std::endl;
+    //std::cout << "ConnectedComponent: Default constructor finished" << std::endl;
 }
 
 BLLCHA013::ConnectedComponent::ConnectedComponent(int theID, const std::vector<std::pair<int, int>>& thePixels) : ID(theID), pixels(thePixels) // custom constructor
 {
-    std::cout << "ConnectedComponent: Custom constructor called" << std::endl;
+    //std::cout << "ConnectedComponent: Custom constructor called" << std::endl;
 
     this->numPixels = pixels.size();
 
-    std::cout << "ConnectedComponent: Custom constructor finished" << std::endl;
+    //std::cout << "ConnectedComponent: Custom constructor finished" << std::endl;
 }
 
 BLLCHA013::ConnectedComponent::~ConnectedComponent() // destructor
 {
-    std::cout << "ConnectedComponent: Destructor called" << std::endl;
-    std::cout << "ConnectedComponent: Destructor finished" << std::endl;
+    //std::cout << "ConnectedComponent: Destructor called" << std::endl;
+    //std::cout << "ConnectedComponent: Destructor finished" << std::endl;
 }
 
 BLLCHA013::ConnectedComponent::ConnectedComponent(const ConnectedComponent& c) : ID(c.ID), numPixels(c.numPixels) // copy constructor
