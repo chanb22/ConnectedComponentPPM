@@ -1,0 +1,25 @@
+-----------------------
+BLLCHA013
+A program that takes an input image and finds connected components
+-----------------------
+
+
+Usage instructions:
+-----------------------
+A Makefile is included. A compatible C++ compiler is required, such as GCC g++ or LLVM/clang clang++ supporting the C++11 standard.
+The Makefile assumes g++.
+
+To compile this software, run make in this directory. The software must be compiled in order to run.
+To run, execute the findcomp executable with appropriate command line arguments (findcomp [options] <inputfile>)
+Example from this directory: ./findcomp -w output.pgm mona512.pgm
+
+
+Source file explanation:
+-----------------------
+PGMimageProcessor.h and ConnectedComponent.h are the header files containing declarations of methods and structs required in other files.
+
+PGMimageProcessor.cpp and ConnectedComponent.cpp are the implementation files, containing the methods needed to execute the program logic.
+They contain the bulk of the program logic.
+
+findcomp.cpp is the driver file, containing the main() method.
+It calls into methods defined in PGMimageProcessor.cpp which perform the bulk of the program logic.
