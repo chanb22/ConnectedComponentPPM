@@ -7,10 +7,11 @@ PGMimageProcessor implementation file
 #include "PGMimageProcessor.h"
 
 #include <iostream>
+#include <fstream>
 
 BLLCHA013::PGMimageProcessor::PGMimageProcessor(std::string inputFileName)
 {
-    
+
 }
 
 int BLLCHA013::PGMimageProcessor::extractComponents(unsigned char threshold, int minValidSize)
@@ -30,6 +31,14 @@ int BLLCHA013::PGMimageProcessor::filterComponentsBySize(int minSize, int maxSiz
        obey the size criteria passed as arguments. The number remaining
        after this operation should be returned.
     */
+    std::vector<std::unique_ptr<BLLCHA013::ConnectedComponent>>::iterator ptr;
+    for (ptr = connectedComponents.begin(); ptr != connectedComponents.end(); ptr++) {
+        int numPixels = ptr->get()->getNumPixels();
+        if ((numPixels < minSize) || (numPixels > maxSize)) {
+            connectedComponents.erase(ptr);
+        }
+    }
+    return connectedComponents.size();
 }
 
 bool BLLCHA013::PGMimageProcessor::writeComponents(const std::string &outFileName)
@@ -38,6 +47,15 @@ bool BLLCHA013::PGMimageProcessor::writeComponents(const std::string &outFileNam
        (255=component pixel, 0 otherwise) and write this to outFileName as a
        valid PGM. The return value indicates success of operation.
     */
+    std::ofstream out(outFileName, std::ios::binary);
+    out << "P5" << '\n';
+    out << "# Created by BLLCHA013 findcomp program" << '\n';
+    out << "512" << ' ' << "512" << '\n';
+    out << "255" << '\n';
+
+    //out.write();
+
+    out.close();
 }
 
 int BLLCHA013::PGMimageProcessor::getComponentCount(void) const
