@@ -78,6 +78,8 @@ int BLLCHA013::PGMimageProcessor::extractComponents(unsigned char threshold, int
        must be returned.
     */
    std::cout << "PGMimageProcessor: extractComponents() called" << std::endl;
+
+   return connectedComponents.size();
 }
 
 int BLLCHA013::PGMimageProcessor::filterComponentsBySize(int minSize, int maxSize)
