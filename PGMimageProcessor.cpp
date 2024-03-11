@@ -197,6 +197,10 @@ int BLLCHA013::PGMimageProcessor::filterComponentsBySize(int minSize, int maxSiz
     */
     std::cout << "PGMimageProcessor: filterComponentsBySize() called" << std::endl;
 
+    if (maxSize == -1) {
+        maxSize = imageHeight * imageWidth;
+    }
+
     std::vector<std::unique_ptr<BLLCHA013::ConnectedComponent>>::iterator ptr;
     for (ptr = connectedComponents.begin(); ptr != connectedComponents.end();) {
         int numPixels = ptr->get()->getNumPixels();

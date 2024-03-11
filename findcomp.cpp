@@ -8,21 +8,88 @@ Driver file
 #include <iostream>
 
 int main (int argc, char *argv[]) {
-    // instantiate single instance of PGMimageProcessor on stack
-
-    // temporary hardcoded values for testing
     unsigned char threshold = 128;
-    int minValidSize = 3;
-    int maxValidSize = 512 * 512;
-    std::string inputFileName = "camera.pgm";
-    std::string outputFileName = "output.pgm";
+    int minSize = 3;
+    int maxSize = -1;
+    std::string inputFileName;
+    std::string outputFileName;
+    std::string outputPPMName;
+    bool printComponentData = false;
+    bool writeOutputFile = false;
+    bool doBoundingBoxes = false;
+
+    if (argc < 2) {
+        std::cerr << "Error: too few arguments." << '\n';
+        return 1;
+    }
+
+    if (std::string(argv[argc - 1])[0] != '-') {
+        inputFileName = std::string(argv[argc - 1]);
+    }
+    else {
+        std::cerr << "Error: must provide input file name as last argument." << '\n';
+        return 1;
+    }
+
+    for (int i = 1; i < (argc - 1); i += 2) {
+        if (std::string(argv[i]) == "-s") {
+            if (((i + 1) == (argc - 1)) || ((i + 2) == (argc - 1))) {
+                std::cerr << "Error: too few arguments." << '\n';
+                return 1;
+            }
+            minSize = std::stoi(argv[i + 1]);
+            maxSize = std::stoi(argv[i + 2]);
+            ++i;
+            
+            if ((minSize < 0) || (minSize > maxSize)) {
+                std::cerr << "Error: minSize cannot be greater than maxSize or less than 0." << '\n';
+                return 1;
+            }
+        }
+        else if (std::string(argv[i]) == "-t") {
+            if ((i + 1) == (argc - 1)) {
+                std::cerr << "Error: too few arguments." << '\n';
+                return 1;
+            }
+            int thresh = std::stoi(argv[i + 1]);
+
+            if ((threshold >= 0) && (threshold <= 255)) {
+                threshold = static_cast<unsigned char>(thresh);
+            }
+            else {
+                std::cerr << "Error: Threshold cannot be greater than 255 or less than 0." << '\n';
+                return 1;
+            }
+        }
+        else if (std::string(argv[i]) == "-p") {
+            --i;
+            printComponentData = true;
+        }
+        else if (std::string(argv[i]) == "-w") {
+            if ((i + 1) == (argc - 1)) {
+                std::cerr << "Error: too few arguments." << '\n';
+                return 1;
+            }
+            outputFileName = argv[i + 1];
+            writeOutputFile = true;
+        }
+        else if (std::string(argv[i]) == "-b") {
+            if ((i + 1) == (argc - 1)) {
+                std::cerr << "Error: too few arguments." << '\n';
+                return 0;
+            }
+            outputPPMName = argv[i + 1];
+            doBoundingBoxes = true;
+        }
+    }
 
     BLLCHA013::PGMimageProcessor imageProcessor(inputFileName);
-    int num = imageProcessor.extractComponents(threshold, minValidSize);
-    int remaining = imageProcessor.filterComponentsBySize(minValidSize, maxValidSize);
-    imageProcessor.writeComponents(outputFileName);
+    int num = imageProcessor.extractComponents(threshold, minSize);
+    int remaining = imageProcessor.filterComponentsBySize(minSize, maxSize);
 
-    std::cout << num << ' ' << remaining << '\n';
+    if (writeOutputFile) {
+        imageProcessor.writeComponents(outputFileName);
+    }
 
     return 0;
 }
