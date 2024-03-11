@@ -19,9 +19,17 @@ namespace BLLCHA013 {
             std::vector<std::unique_ptr<BLLCHA013::ConnectedComponent>> connectedComponents;
 
         public:
-            PGMimageProcessor(std::string inputFileName);
-            ~PGMimageProcessor();
+            //PGMimageProcessor(); // default constructor
+            PGMimageProcessor(std::string inputFileName); // custom constructor
+            
+            //~PGMimageProcessor(); // destructor
 
+            //PGMimageProcessor(const PGMimageProcessor &p); // copy constructor
+            //PGMimageProcessor(PGMimageProcessor &&p); // move constructor
+
+            //PGMimageProcessor& operator=(const PGMimageProcessor &rhs); // copy assignment operator
+            //PGMimageProcessor& operator=(PGMimageProcessor &&rhs); // move assignment operator
+            
             /* process the input image to extract all the connected components,
                based on the supplied threshold (0...255) and excluding any components
                of less than the minValidSize. The final number of components that

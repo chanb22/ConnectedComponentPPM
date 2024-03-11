@@ -5,3 +5,77 @@ PGMimageProcessor implementation file
 */
 
 #include "PGMimageProcessor.h"
+
+#include <iostream>
+
+BLLCHA013::PGMimageProcessor::PGMimageProcessor(std::string inputFileName)
+{
+    
+}
+
+int BLLCHA013::PGMimageProcessor::extractComponents(unsigned char threshold, int minValidSize)
+{
+    /* process the input image to extract all the connected components,
+       based on the supplied threshold (0...255) and excluding any components
+       of less than the minValidSize. The final number of components that
+       you store in your container (after discarding the undersize one)
+       must be returned.
+    */
+}
+
+int BLLCHA013::PGMimageProcessor::filterComponentsBySize(int minSize, int maxSize)
+{
+    /* iterate - with an interator - through your container of connected
+       components and filter out (remove) all the components which do not
+       obey the size criteria passed as arguments. The number remaining
+       after this operation should be returned.
+    */
+}
+
+bool BLLCHA013::PGMimageProcessor::writeComponents(const std::string &outFileName)
+{
+    /* create a new PGM file which contains all current components
+       (255=component pixel, 0 otherwise) and write this to outFileName as a
+       valid PGM. The return value indicates success of operation.
+    */
+}
+
+int BLLCHA013::PGMimageProcessor::getComponentCount(void) const
+{
+    // return number of components
+    return connectedComponents.size();
+}
+
+int BLLCHA013::PGMimageProcessor::getLargestSize(void) const
+{
+    // return number of pixels in largest component
+    int largest = connectedComponents.front().get()->getNumPixels();
+    for (std::unique_ptr<BLLCHA013::ConnectedComponent> const &c : connectedComponents) {
+        int numPixels = c.get()->getNumPixels();
+        if (numPixels > largest) {
+            largest = numPixels;
+        }
+    }
+    return largest;
+}
+int BLLCHA013::PGMimageProcessor::getSmallestSize(void) const
+{
+    // return number of pixels in smallest component
+    int smallest = connectedComponents.front().get()->getNumPixels();
+    for (std::unique_ptr<BLLCHA013::ConnectedComponent> const &c : connectedComponents) {
+        int numPixels = c.get()->getNumPixels();
+        if (numPixels < smallest) {
+            smallest = numPixels;
+        }
+    }
+    return smallest;
+}
+
+void BLLCHA013::PGMimageProcessor::printComponentData(const ConnectedComponent &theComponent) const
+{
+    /* print the data for a component to std::cout
+       see ConnectedComponent class;
+       print out to std::cout: component ID, number of pixels
+    */
+   std::cout << theComponent.getID() << ' ' << theComponent.getNumPixels() << '\n';
+}
