@@ -53,16 +53,16 @@ BLLCHA013::PGMimageProcessor::PGMimageProcessor(std::string inputFileName) // cu
     }
 
     // new 2D pointer char pixel data array to hold input image pixel data
-    image = new char*[imageHeight];
+    image = new unsigned char*[imageHeight];
     for (int i = 0; i < imageHeight; ++i) {
-        image[i] = new char[imageWidth];
+        image[i] = new unsigned char[imageWidth];
     }
 
     // read in the input image pixel data
     // using a single read() call for the entire image causes image corruption
     // so instead read each row in one go
     for (int i = 0; i < imageHeight; ++i) {
-        in.read(image[i], imageWidth);
+        in.read(reinterpret_cast<char*>(image[i]), imageWidth);
     }
     in.close(); // close the file since we are done with it
 
@@ -182,7 +182,7 @@ bool BLLCHA013::PGMimageProcessor::writeComponents(const std::string& outFileNam
     // blank out image (reusing allocated image memory)
     for (int i = 0; i < imageHeight; ++i) {
         for (int j = 0; j < imageWidth; ++j) {
-            image[i][j] = 0;
+            //image[i][j] = static_cast<unsigned char>(0);
         }
     }
 
@@ -195,7 +195,7 @@ bool BLLCHA013::PGMimageProcessor::writeComponents(const std::string& outFileNam
     out << "255" << '\n';
 
     for (int i = 0; i < imageHeight; ++i) {
-       out.write(image[i], imageWidth);
+       out.write(reinterpret_cast<char*>(image[i]), imageWidth);
     }
 
     out.close();
