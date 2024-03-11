@@ -12,20 +12,20 @@ ConnectedComponent header file
 namespace BLLCHA013 {
     class ConnectedComponent {
         private:
-            int numPixels;
             int ID;
+            int numPixels;
             std::vector<std::pair<int, int>> pixels;
         public:
-            //ConnectedComponent(); // default constructor
-            //ConnectedComponent(); // custom constructor
+            ConnectedComponent(); // default constructor
+            ConnectedComponent(int theID, const std::vector<std::pair<int, int>> &thePixels); // custom constructor
 
-            //~ConnectedComponent(); // destructor
+            ~ConnectedComponent(); // destructor
 
-            //ConnectedComponent(const ConnectedComponent &c); // copy constructor
-            //ConnectedComponent(ConnectedComponent &&c); // move constructor
+            ConnectedComponent(const ConnectedComponent &c); // copy constructor
+            ConnectedComponent(ConnectedComponent &&c); // move constructor
 
-            //ConnectedComponent& operator=(const ConnectedComponent &rhs); // copy assignment operator
-            //ConnectedComponent& operator=(ConnectedComponent &&rhs); // move assignment operator
+            ConnectedComponent& operator=(const ConnectedComponent &rhs); // copy assignment operator
+            ConnectedComponent& operator=(ConnectedComponent &&rhs); // move assignment operator
             
             int getNumPixels(void) const;
             int getID(void) const;

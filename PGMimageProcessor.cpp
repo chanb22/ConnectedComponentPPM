@@ -9,9 +9,64 @@ PGMimageProcessor implementation file
 #include <iostream>
 #include <fstream>
 
-BLLCHA013::PGMimageProcessor::PGMimageProcessor(std::string inputFileName)
+BLLCHA013::PGMimageProcessor::PGMimageProcessor() // default constructor
 {
-    std::cout << "PGMimageProcessor: Constructor called" << std::endl;
+    std::cout << "PGMimageProcessor: Default constructor called" << std::endl;
+}
+
+BLLCHA013::PGMimageProcessor::PGMimageProcessor(std::string inputFileName) // custom constructor
+{
+    std::cout << "PGMimageProcessor: Custom constructor called" << std::endl;
+}
+
+BLLCHA013::PGMimageProcessor::~PGMimageProcessor() // destructor
+{
+    std::cout << "PGMimageProcessor: Destructor called" << std::endl;
+}
+
+BLLCHA013::PGMimageProcessor::PGMimageProcessor(const PGMimageProcessor& p) // copy constructor
+{
+    std::cout << "PGMimageProcessor: Copy constructor called" << std::endl;
+
+    for (const std::unique_ptr<BLLCHA013::ConnectedComponent>& component : p.connectedComponents) {
+        this->connectedComponents.push_back(std::make_unique<BLLCHA013::ConnectedComponent>(*component));
+    }
+
+    std::cout << "PGMimageProcessor: Copy constructor finished" << std::endl;
+}
+
+BLLCHA013::PGMimageProcessor::PGMimageProcessor(PGMimageProcessor&& p) : connectedComponents(std::move(p.connectedComponents)) // move constructor
+{
+    std::cout << "PGMimageProcessor: Move constructor called" << std::endl;
+}
+
+BLLCHA013::PGMimageProcessor& BLLCHA013::PGMimageProcessor::operator=(const BLLCHA013::PGMimageProcessor& rhs) // copy assignment operator
+{
+    std::cout << "PGMimageProcessor: Copy assignment operator called" << std::endl;
+
+    if (this != &rhs) {
+        this->connectedComponents.clear();
+        for (const std::unique_ptr<BLLCHA013::ConnectedComponent>& component : rhs.connectedComponents) {
+            this->connectedComponents.push_back(std::make_unique<BLLCHA013::ConnectedComponent>(*component));
+        }
+    }
+
+    std::cout << "PGMimageProcessor: Copy assignment operator finished" << std::endl;
+
+    return *this;
+}
+
+BLLCHA013::PGMimageProcessor& BLLCHA013::PGMimageProcessor::operator=(BLLCHA013::PGMimageProcessor&& rhs) // move assignment operator
+{
+    std::cout << "PGMimageProcessor: Move assignment operator called" << std::endl;
+
+    if (this != &rhs) {
+        this->connectedComponents = std::move(rhs.connectedComponents);
+    }
+
+    std::cout << "PGMimageProcessor: Move assignment operator finished" << std::endl;
+
+    return *this;
 }
 
 int BLLCHA013::PGMimageProcessor::extractComponents(unsigned char threshold, int minValidSize)
@@ -50,7 +105,7 @@ int BLLCHA013::PGMimageProcessor::filterComponentsBySize(int minSize, int maxSiz
     return connectedComponents.size();
 }
 
-bool BLLCHA013::PGMimageProcessor::writeComponents(const std::string &outFileName)
+bool BLLCHA013::PGMimageProcessor::writeComponents(const std::string& outFileName)
 {
     /* create a new PGM file which contains all current components
        (255=component pixel, 0 otherwise) and write this to outFileName as a
@@ -115,7 +170,7 @@ int BLLCHA013::PGMimageProcessor::getSmallestSize(void) const
     return smallest;
 }
 
-void BLLCHA013::PGMimageProcessor::printComponentData(const ConnectedComponent &theComponent) const
+void BLLCHA013::PGMimageProcessor::printComponentData(const ConnectedComponent& theComponent) const
 {
     /* print the data for a component to std::cout
        see ConnectedComponent class;

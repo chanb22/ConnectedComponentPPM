@@ -19,16 +19,16 @@ namespace BLLCHA013 {
             std::vector<std::unique_ptr<BLLCHA013::ConnectedComponent>> connectedComponents;
 
         public:
-            //PGMimageProcessor(); // default constructor
+            PGMimageProcessor(); // default constructor
             PGMimageProcessor(std::string inputFileName); // custom constructor
             
-            //~PGMimageProcessor(); // destructor
+            ~PGMimageProcessor(); // destructor
 
-            //PGMimageProcessor(const PGMimageProcessor &p); // copy constructor
-            //PGMimageProcessor(PGMimageProcessor &&p); // move constructor
+            PGMimageProcessor(const PGMimageProcessor& p); // copy constructor
+            PGMimageProcessor(PGMimageProcessor&& p); // move constructor
 
-            //PGMimageProcessor& operator=(const PGMimageProcessor &rhs); // copy assignment operator
-            //PGMimageProcessor& operator=(PGMimageProcessor &&rhs); // move assignment operator
+            PGMimageProcessor& operator=(const PGMimageProcessor& rhs); // copy assignment operator
+            PGMimageProcessor& operator=(PGMimageProcessor&& rhs); // move assignment operator
             
             /* process the input image to extract all the connected components,
                based on the supplied threshold (0...255) and excluding any components
@@ -49,7 +49,7 @@ namespace BLLCHA013 {
                (255=component pixel, 0 otherwise) and write this to outFileName as a
                valid PGM. The return value indicates success of operation.
             */
-            bool writeComponents(const std::string &outFileName);
+            bool writeComponents(const std::string& outFileName);
 
             // return number of components
             int getComponentCount(void) const;
@@ -64,7 +64,7 @@ namespace BLLCHA013 {
                see ConnectedComponent class;
                print out to std::cout: component ID, number of pixels
             */
-            void printComponentData(const ConnectedComponent &theComponent) const;
+            void printComponentData(const ConnectedComponent& theComponent) const;
     };
 }
 
