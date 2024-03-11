@@ -6,6 +6,7 @@ Driver file
 
 #include "PGMimageProcessor.h"
 
-int main (void) {
+int main (int argc, char *argv[]) {
+    // instantiate single instance of PGMimageProcessor on stack
     return 0;
 }
