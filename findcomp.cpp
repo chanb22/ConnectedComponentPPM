@@ -84,11 +84,18 @@ int main (int argc, char *argv[]) {
     }
 
     BLLCHA013::PGMimageProcessor imageProcessor(inputFileName);
-    int num = imageProcessor.extractComponents(threshold, minSize);
-    int remaining = imageProcessor.filterComponentsBySize(minSize, maxSize);
+    imageProcessor.extractComponents(threshold, minSize);
+    imageProcessor.filterComponentsBySize(minSize, maxSize);
 
     if (writeOutputFile || doBoundingBoxes) {
-        imageProcessor.writeComponents(outputFileName, outputPPMName);
+        bool success = imageProcessor.writeComponents(outputFileName, outputPPMName);
+        if (success) {
+            return 0;
+        }
+        else {
+            std::cerr << "Error: an error occurred while trying to write the output file." << '\n';
+            return 1;
+        }
     }
 
     return 0;
