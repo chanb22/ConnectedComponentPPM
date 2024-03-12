@@ -1,5 +1,7 @@
 *.o
 .vscode
 *.pgm
+*.ppm
 *.pdf
 findcomp
+testfindcomp
