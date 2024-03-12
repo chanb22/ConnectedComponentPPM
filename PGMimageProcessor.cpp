@@ -452,7 +452,7 @@ int BLLCHA013::PGMimageProcessor::getComponentCount(void) const
 int BLLCHA013::PGMimageProcessor::getLargestSize(void) const
 {
     // return number of pixels in largest component
-    int largest = connectedComponents.front().get()->getNumPixels();
+    int largest = 0;
     for (std::unique_ptr<BLLCHA013::ConnectedComponent> const &c : connectedComponents) {
         int numPixels = c.get()->getNumPixels();
         if (numPixels > largest) {
@@ -465,7 +465,7 @@ int BLLCHA013::PGMimageProcessor::getLargestSize(void) const
 int BLLCHA013::PGMimageProcessor::getSmallestSize(void) const
 {
     // return number of pixels in smallest component
-    int smallest = connectedComponents.front().get()->getNumPixels();
+    int smallest = imageWidth * imageHeight;
     for (std::unique_ptr<BLLCHA013::ConnectedComponent> const &c : connectedComponents) {
         int numPixels = c.get()->getNumPixels();
         if (numPixels < smallest) {
@@ -483,4 +483,15 @@ void BLLCHA013::PGMimageProcessor::printComponentData(const ConnectedComponent& 
        print out to std::cout: component ID, number of pixels
     */
    std::cout << theComponent.getID() << ' ' << theComponent.getNumPixels() << '\n';
+}
+
+int BLLCHA013::PGMimageProcessor::getNumThresholdedPixels(void) const
+{
+    int numThresholdedPixels = 0;
+
+    for (std::unique_ptr<BLLCHA013::ConnectedComponent> const &c : connectedComponents) {
+        numThresholdedPixels += c.get()->getNumPixels();
+    }
+
+    return numThresholdedPixels;
 }
