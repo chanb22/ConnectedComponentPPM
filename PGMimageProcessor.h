@@ -14,9 +14,12 @@ PGMimageProcessor header file
 namespace BLLCHA013 {
     class PGMimageProcessor {
         private:
+            // vector of smart pointers to connected components
             std::vector<std::unique_ptr<BLLCHA013::ConnectedComponent>> connectedComponents;
-            unsigned char** image;
-            unsigned char*** imagePPM;
+
+            unsigned char** image; // dynamic 2D array for PGM pixel data
+            unsigned char*** imagePPM; // dynamic 3D array for PPM colour pixel data
+
             int imageWidth, imageHeight;
 
         public:
@@ -67,6 +70,7 @@ namespace BLLCHA013 {
             */
             void printComponentData(const ConnectedComponent& theComponent) const;
 
+            // print the data for all components (uses printComponentData())
             void printComponentDataAll(void) const;
 
             // return number of pixels above threshold

@@ -6,28 +6,34 @@ ConnectedComponent implementation file
 
 #include "ConnectedComponent.h"
 
-BLLCHA013::ConnectedComponent::ConnectedComponent() : ID(0), numPixels(0) // default constructor
+// Default Constructor
+BLLCHA013::ConnectedComponent::ConnectedComponent() : ID(0), numPixels(0)
 {}
 
-BLLCHA013::ConnectedComponent::ConnectedComponent(int theID, const std::vector<std::pair<int, int>>& thePixels) : ID(theID), pixels(thePixels) // custom constructor
+// Custom Constructor
+BLLCHA013::ConnectedComponent::ConnectedComponent(int theID, const std::vector<std::pair<int, int>>& thePixels) : ID(theID), pixels(thePixels)
 {
     this->numPixels = pixels.size();
 }
 
-BLLCHA013::ConnectedComponent::~ConnectedComponent() // destructor
+// Destructor
+BLLCHA013::ConnectedComponent::~ConnectedComponent()
 {}
 
-BLLCHA013::ConnectedComponent::ConnectedComponent(const ConnectedComponent& c) : ID(c.ID), numPixels(c.numPixels) // copy constructor
+// Copy Constructor
+BLLCHA013::ConnectedComponent::ConnectedComponent(const ConnectedComponent& c) : ID(c.ID), numPixels(c.numPixels)
 {
     for (const std::pair<int, int>& pixel : c.pixels) {
         this->pixels.push_back(pixel);
     }
 }
 
-BLLCHA013::ConnectedComponent::ConnectedComponent(ConnectedComponent&& c) : ID(c.ID), numPixels(c.numPixels), pixels(std::move(c.pixels)) // move constructor
+// Move Constructor
+BLLCHA013::ConnectedComponent::ConnectedComponent(ConnectedComponent&& c) : ID(c.ID), numPixels(c.numPixels), pixels(std::move(c.pixels))
 {}
 
-BLLCHA013::ConnectedComponent& BLLCHA013::ConnectedComponent::operator=(const BLLCHA013::ConnectedComponent& rhs) // copy assignment operator
+// Copy Assignment Operator
+BLLCHA013::ConnectedComponent& BLLCHA013::ConnectedComponent::operator=(const BLLCHA013::ConnectedComponent& rhs)
 {
     if (this != &rhs) {
         this->ID = rhs.ID;
@@ -42,7 +48,8 @@ BLLCHA013::ConnectedComponent& BLLCHA013::ConnectedComponent::operator=(const BL
     return *this;
 }
 
-BLLCHA013::ConnectedComponent& BLLCHA013::ConnectedComponent::operator=(BLLCHA013::ConnectedComponent&& rhs) // move assignment operator
+// Move Assignment Operator
+BLLCHA013::ConnectedComponent& BLLCHA013::ConnectedComponent::operator=(BLLCHA013::ConnectedComponent&& rhs)
 {
     if (this != &rhs) {
         this->ID = rhs.ID;

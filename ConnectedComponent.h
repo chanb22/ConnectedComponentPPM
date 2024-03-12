@@ -12,9 +12,10 @@ ConnectedComponent header file
 namespace BLLCHA013 {
     class ConnectedComponent {
         private:
-            int ID;
-            int numPixels;
-            std::vector<std::pair<int, int>> pixels;
+            int ID; // ID of this component
+            int numPixels; // number of pixels that make up this component
+
+            std::vector<std::pair<int, int>> pixels; // vector of pairs of int pixel coordinates (y, x)
         public:
             ConnectedComponent(); // default constructor
             ConnectedComponent(int theID, const std::vector<std::pair<int, int>>& thePixels); // custom constructor
@@ -27,9 +28,9 @@ namespace BLLCHA013 {
             ConnectedComponent& operator=(const ConnectedComponent& rhs); // copy assignment operator
             ConnectedComponent& operator=(ConnectedComponent&& rhs); // move assignment operator
             
-            int getNumPixels(void) const;
-            int getID(void) const;
-            std::vector<std::pair<int, int>> getPixels(void) const;
+            int getNumPixels(void) const; // get the number of pixels this component contains
+            int getID(void) const; // get the ID of this component
+            std::vector<std::pair<int, int>> getPixels(void) const; // get the actual pixel pairs vector
     };
 }
 

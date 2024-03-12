@@ -8,6 +8,7 @@ Unit testing driver file
 #include "catch.hpp"
 #include "PGMimageProcessor.h"
 
+// Test case for ConnectedComponent class
 TEST_CASE("ConnectedComponent Unit Tests") {
 	SECTION("Default Constructor") {
 		BLLCHA013::ConnectedComponent component;
@@ -93,7 +94,10 @@ TEST_CASE("ConnectedComponent Unit Tests") {
 	}
 }
 
+// Test case for PGMimageProcessor class
 TEST_CASE("PGMimageProcessor Unit Tests") {
+	// Run a battery of tests on PGMimageProcessor.
+	// Check for expected state after each method call.
 	SECTION("Input Image Battery-Test") {
         BLLCHA013::PGMimageProcessor imageProcessor("testinput.pgm");
 
