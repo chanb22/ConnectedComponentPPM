@@ -11,12 +11,12 @@ The Makefile assumes g++.
 
 To compile this software, run make in this directory. The software must be compiled in order to run.
 To run, execute the findcomp executable with appropriate command line arguments (findcomp [options] <inputfile>)
-Example from this directory: ./findcomp -w output.pgm mona512.pgm
+Example from this directory: ./findcomp -w output.pgm chess.pgm
 
 To perform unit tests, run "make test" in this directory and execute the "testfindcomp" executable.
 Example from this directory: ./testfindcomp
-Note: for units tests to run, the file "testinput.pgm" must exist. It has been provided.
-Unit test values have been set to values expected after processing the provided testinput.pgm file.
+Note: for units tests to run, the file "chess.pgm" must exist. It has been provided.
+Unit test values have been set to values expected after processing the provided PGM file.
 
 Command line arguments:
 -----------------------
