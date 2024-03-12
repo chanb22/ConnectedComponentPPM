@@ -10,7 +10,7 @@ PGMimageProcessor implementation file
 #include <fstream>
 #include <queue>
 
-BLLCHA013::PGMimageProcessor::PGMimageProcessor() // default constructor
+BLLCHA013::PGMimageProcessor::PGMimageProcessor() : imageHeight(0), imageWidth(0), image(nullptr), imagePPM(nullptr) // default constructor
 {}
 
 BLLCHA013::PGMimageProcessor::PGMimageProcessor(std::string inputFileName) // custom constructor
@@ -111,21 +111,104 @@ BLLCHA013::PGMimageProcessor::~PGMimageProcessor() // destructor
         }
         delete[] image; // delete row
     }
+
+    if (imagePPM != NULL) {
+        for (int i = 0; i < imageHeight; ++i) {
+            for (int j = 0; j < imageWidth; ++j) {
+                delete[] imagePPM[i][j];
+            }
+            delete[] imagePPM[i];
+        }
+        delete[] imagePPM;
+    }
 }
 
-BLLCHA013::PGMimageProcessor::PGMimageProcessor(const PGMimageProcessor& p) // copy constructor
+BLLCHA013::PGMimageProcessor::PGMimageProcessor(const PGMimageProcessor& p) : imageHeight(p.imageHeight), imageWidth(p.imageWidth), image(nullptr), imagePPM(nullptr) // copy constructor
 {
+    if (p.image != nullptr) {
+        image = new unsigned char*[imageHeight];
+        for (int i = 0; i < imageHeight; ++i) {
+            image[i] = new unsigned char[imageWidth];
+            for (int j = 0; j < imageWidth; ++j) {
+                image[i][j] = p.image[i][j];
+            }
+        }
+    }
+
+    if (p.imagePPM != nullptr) {
+        imagePPM = new unsigned char**[imageHeight];
+        for (int i = 0; i < imageHeight; ++i) {
+            imagePPM[i] = new unsigned char*[imageWidth];
+            for (int j = 0; j < imageWidth; ++j) {
+                imagePPM[i][j] = new unsigned char[3];
+                for (int k = 0; k < 3; ++k) {
+                    imagePPM[i][j][k] = p.imagePPM[i][j][k];
+                }
+            }
+        }
+    }
+    
     for (const std::unique_ptr<BLLCHA013::ConnectedComponent>& component : p.connectedComponents) {
         this->connectedComponents.push_back(std::make_unique<BLLCHA013::ConnectedComponent>(*component));
     }
 }
 
-BLLCHA013::PGMimageProcessor::PGMimageProcessor(PGMimageProcessor&& p) : connectedComponents(std::move(p.connectedComponents)) // move constructor
-{}
+BLLCHA013::PGMimageProcessor::PGMimageProcessor(PGMimageProcessor&& p) : connectedComponents(std::move(p.connectedComponents)), image(p.image), imagePPM(p.imagePPM) // move constructor
+{
+    p.image = nullptr;
+    p.imagePPM = nullptr;
+}
 
 BLLCHA013::PGMimageProcessor& BLLCHA013::PGMimageProcessor::operator=(const BLLCHA013::PGMimageProcessor& rhs) // copy assignment operator
 {
     if (this != &rhs) {
+        this->imageHeight = rhs.imageHeight;
+        this->imageWidth = rhs.imageWidth;
+
+        if (this->image != nullptr) {
+            for (int i = 0; i < imageHeight; ++i) {
+                delete[] image[i]; // delete column
+            }
+            delete[] image; // delete row
+            
+            this->image = nullptr;
+        }
+
+        if (this->imagePPM != nullptr) {
+            for (int i = 0; i < imageHeight; ++i) {
+                for (int j = 0; j < imageWidth; ++j) {
+                    delete[] imagePPM[i][j];
+                }
+                delete[] imagePPM[i];
+            }
+            delete[] imagePPM;
+
+            this->imagePPM = nullptr;
+        }
+
+        if (rhs.image != nullptr) {
+            image = new unsigned char*[imageHeight];
+            for (int i = 0; i < imageHeight; ++i) {
+                image[i] = new unsigned char[imageWidth];
+                for (int j = 0; j < imageWidth; ++j) {
+                    image[i][j] = rhs.image[i][j];
+                }
+            }
+        }
+
+        if (rhs.imagePPM != nullptr) {
+            imagePPM = new unsigned char**[imageHeight];
+            for (int i = 0; i < imageHeight; ++i) {
+                imagePPM[i] = new unsigned char*[imageWidth];
+                for (int j = 0; j < imageWidth; ++j) {
+                    imagePPM[i][j] = new unsigned char[3];
+                    for (int k = 0; k < 3; ++k) {
+                        imagePPM[i][j][k] = rhs.imagePPM[i][j][k];
+                    }
+                }
+            }
+        }
+
         this->connectedComponents.clear();
         for (const std::unique_ptr<BLLCHA013::ConnectedComponent>& component : rhs.connectedComponents) {
             this->connectedComponents.push_back(std::make_unique<BLLCHA013::ConnectedComponent>(*component));
@@ -138,6 +221,40 @@ BLLCHA013::PGMimageProcessor& BLLCHA013::PGMimageProcessor::operator=(const BLLC
 BLLCHA013::PGMimageProcessor& BLLCHA013::PGMimageProcessor::operator=(BLLCHA013::PGMimageProcessor&& rhs) // move assignment operator
 {
     if (this != &rhs) {
+        this->imageHeight = rhs.imageHeight;
+        this->imageWidth = rhs.imageWidth;
+
+        if (this->image != nullptr) {
+            for (int i = 0; i < imageHeight; ++i) {
+                delete[] image[i]; // delete column
+            }
+            delete[] image; // delete row
+            
+            this->image = nullptr;
+        }
+
+        if (this->imagePPM != nullptr) {
+            for (int i = 0; i < imageHeight; ++i) {
+                for (int j = 0; j < imageWidth; ++j) {
+                    delete[] imagePPM[i][j];
+                }
+                delete[] imagePPM[i];
+            }
+            delete[] imagePPM;
+
+            this->imagePPM = nullptr;
+        }
+
+        if (rhs.image != nullptr) {
+            this->image = rhs.image;
+            rhs.image = nullptr;
+        }
+
+        if (rhs.imagePPM != nullptr) {
+            this->imagePPM = rhs.imagePPM;
+            rhs.imagePPM = nullptr;
+        }
+
         this->connectedComponents = std::move(rhs.connectedComponents);
     }
 
