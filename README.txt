@@ -13,7 +13,7 @@ To compile this software, run make in this directory. The software must be compi
 To run, execute the findcomp executable with appropriate command line arguments (findcomp [options] <inputfile>)
 Example from this directory: ./findcomp -w output.pgm mona512.pgm
 
-To perform unit tests, run "make tests" in this directory and execute the "testfindcomp" executable.
+To perform unit tests, run "make test" in this directory and execute the "testfindcomp" executable.
 Example from this directory: ./testfindcomp
 
 
