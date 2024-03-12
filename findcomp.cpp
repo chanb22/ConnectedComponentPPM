@@ -12,14 +12,14 @@ int main (int argc, char *argv[]) {
     int minSize = 3;
     int maxSize = -1;
     std::string inputFileName;
-    std::string outputFileName;
-    std::string outputPPMName;
+    std::string outputFileName = "";
+    std::string outputPPMName = "";
     bool printComponentData = false;
     bool writeOutputFile = false;
     bool doBoundingBoxes = false;
 
     if (argc < 2) {
-        std::cerr << "Error: too few arguments." << '\n';
+        std::cerr << "Error: too few arguments. Please see README.txt for valid arguments." << '\n';
         return 1;
     }
 
@@ -27,14 +27,14 @@ int main (int argc, char *argv[]) {
         inputFileName = std::string(argv[argc - 1]);
     }
     else {
-        std::cerr << "Error: must provide input file name as last argument." << '\n';
+        std::cerr << "Error: must provide input file name as last argument. Please see README.txt for valid arguments." << '\n';
         return 1;
     }
 
     for (int i = 1; i < (argc - 1); i += 2) {
         if (std::string(argv[i]) == "-s") {
             if (((i + 1) == (argc - 1)) || ((i + 2) == (argc - 1))) {
-                std::cerr << "Error: too few arguments." << '\n';
+                std::cerr << "Error: too few arguments. Please see README.txt for valid arguments." << '\n';
                 return 1;
             }
             minSize = std::stoi(argv[i + 1]);
@@ -42,13 +42,13 @@ int main (int argc, char *argv[]) {
             ++i;
             
             if ((minSize < 0) || (minSize > maxSize)) {
-                std::cerr << "Error: minSize cannot be greater than maxSize or less than 0." << '\n';
+                std::cerr << "Error: minSize cannot be greater than maxSize or less than 0. Please see README.txt for valid arguments." << '\n';
                 return 1;
             }
         }
         else if (std::string(argv[i]) == "-t") {
             if ((i + 1) == (argc - 1)) {
-                std::cerr << "Error: too few arguments." << '\n';
+                std::cerr << "Error: too few arguments. Please see README.txt for valid arguments." << '\n';
                 return 1;
             }
             int thresh = std::stoi(argv[i + 1]);
@@ -57,7 +57,7 @@ int main (int argc, char *argv[]) {
                 threshold = static_cast<unsigned char>(thresh);
             }
             else {
-                std::cerr << "Error: Threshold cannot be greater than 255 or less than 0." << '\n';
+                std::cerr << "Error: Threshold cannot be greater than 255 or less than 0. Please see README.txt for valid arguments." << '\n';
                 return 1;
             }
         }
@@ -67,7 +67,7 @@ int main (int argc, char *argv[]) {
         }
         else if (std::string(argv[i]) == "-w") {
             if ((i + 1) == (argc - 1)) {
-                std::cerr << "Error: too few arguments." << '\n';
+                std::cerr << "Error: too few arguments. Please see README.txt for valid arguments." << '\n';
                 return 1;
             }
             outputFileName = argv[i + 1];
@@ -75,7 +75,7 @@ int main (int argc, char *argv[]) {
         }
         else if (std::string(argv[i]) == "-b") {
             if ((i + 1) == (argc - 1)) {
-                std::cerr << "Error: too few arguments." << '\n';
+                std::cerr << "Error: too few arguments. Please see README.txt for valid arguments." << '\n';
                 return 0;
             }
             outputPPMName = argv[i + 1];
@@ -87,8 +87,8 @@ int main (int argc, char *argv[]) {
     int num = imageProcessor.extractComponents(threshold, minSize);
     int remaining = imageProcessor.filterComponentsBySize(minSize, maxSize);
 
-    if (writeOutputFile) {
-        imageProcessor.writeComponents(outputFileName);
+    if (writeOutputFile || doBoundingBoxes) {
+        imageProcessor.writeComponents(outputFileName, outputPPMName);
     }
 
     return 0;

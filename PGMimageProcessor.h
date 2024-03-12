@@ -16,6 +16,7 @@ namespace BLLCHA013 {
         private:
             std::vector<std::unique_ptr<BLLCHA013::ConnectedComponent>> connectedComponents;
             unsigned char** image;
+            unsigned char*** imagePPM;
             int imageWidth, imageHeight;
 
         public:
@@ -49,7 +50,7 @@ namespace BLLCHA013 {
                (255=component pixel, 0 otherwise) and write this to outFileName as a
                valid PGM. The return value indicates success of operation.
             */
-            bool writeComponents(const std::string& outFileName);
+            bool writeComponents(const std::string& outFileName, const std::string& outputPPMName);
 
             // return number of components
             int getComponentCount(void) const;

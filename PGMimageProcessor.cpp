@@ -23,9 +23,17 @@ BLLCHA013::PGMimageProcessor::PGMimageProcessor(std::string inputFileName) // cu
 
     // read the image header (should be P5)
     std::string imageHeader;
+    bool isPPM;
+
     in >> imageHeader >> std::ws;
-    if (imageHeader != "P5") {
-        std::cerr << "Error: only P5 PGM files are supported." << '\n';
+    if (imageHeader == "P5") {
+        isPPM = false;
+    }
+    else if (imageHeader == "P6") {
+        isPPM = true;
+    }
+    else {
+        std::cerr << "Error: only P5 PGM / P6 PPM files are supported." << '\n';
         exit(1);
     }
 
@@ -44,7 +52,7 @@ BLLCHA013::PGMimageProcessor::PGMimageProcessor(std::string inputFileName) // cu
     // check if the last part of the header was 255 (indicates max pixel value)
     if (imageHeader != "255") {
         // if not 255, something is wrong, this might not be a valid PGM file so exit now
-        std::cerr << "Error: PGM header seems to be malformed." << '\n';
+        std::cerr << "Error: PGM/PPM header seems to be malformed." << '\n';
         exit(1);
     }
 
@@ -54,12 +62,44 @@ BLLCHA013::PGMimageProcessor::PGMimageProcessor(std::string inputFileName) // cu
         image[i] = new unsigned char[imageWidth];
     }
 
-    // read in the input image pixel data
-    // using a single read() call for the entire image causes image corruption
-    // so instead read each row in one go
+    imagePPM = new unsigned char**[imageHeight];
     for (int i = 0; i < imageHeight; ++i) {
-        in.read(reinterpret_cast<char*>(image[i]), imageWidth);
+        imagePPM[i] = new unsigned char*[imageWidth];
+        for (int j = 0; j < imageWidth; ++j) {
+            imagePPM[i][j] = new unsigned char[3];
+        }
     }
+
+    if (isPPM) {    
+        // read in the input image pixel data
+        // using a single read() call for the entire image causes image corruption
+        // so instead read each row in one go
+        for (int i = 0; i < imageHeight; ++i) {
+            for (int j = 0; j < imageWidth; ++j) {
+                in.read(reinterpret_cast<char*>(imagePPM[i][j]), 3);
+            }
+        }
+
+        for (int i = 0; i < imageHeight; ++i) {
+            for (int j = 0; j < imageWidth; ++j) {
+                image[i][j] = static_cast<unsigned char>((0.299 * imagePPM[i][j][0]) + (0.587 * imagePPM[i][j][1]) + (0.114 * imagePPM[i][j][2]));
+            }
+        }
+    }
+    else {
+        for (int i = 0; i < imageHeight; ++i) {
+            in.read(reinterpret_cast<char*>(image[i]), imageWidth);
+        }
+
+        for (int i = 0; i < imageHeight; ++i) {
+            for (int j = 0; j < imageWidth; ++j) {
+                for (int k = 0; k < 3; ++k) {
+                    imagePPM[i][j][k] = image[i][j];
+                }
+            }
+        }
+    }
+
     in.close(); // close the file since we are done with it
 }
 
@@ -183,37 +223,107 @@ int BLLCHA013::PGMimageProcessor::filterComponentsBySize(int minSize, int maxSiz
     return connectedComponents.size();
 }
 
-bool BLLCHA013::PGMimageProcessor::writeComponents(const std::string& outFileName)
+bool BLLCHA013::PGMimageProcessor::writeComponents(const std::string& outFileName, const std::string& outputPPMName)
 {
     /* create a new PGM file which contains all current components
        (255=component pixel, 0 otherwise) and write this to outFileName as a
        valid PGM. The return value indicates success of operation.
     */
-    // blank out image (reusing allocated image memory)
-    for (int i = 0; i < imageHeight; ++i) {
-        for (int j = 0; j < imageWidth; ++j) {
-            image[i][j] = static_cast<unsigned char>(0);
+
+    bool doBoundingBoxes = false;
+    bool writeOutputPGM = false;
+    if (outFileName != "") {
+        writeOutputPGM = true;
+    }
+    if (outputPPMName != "") {
+        doBoundingBoxes = true;
+    }
+
+    if (doBoundingBoxes) {
+        for (const std::unique_ptr<BLLCHA013::ConnectedComponent>& component : connectedComponents ) {
+            int x0 = component->getPixels()[0].first;
+            int y0 = component->getPixels()[0].second;
+            int x1 = x0;
+            int y1 = y0;
+
+            for (const std::pair<int, int>& pixelPair : component->getPixels()) {
+                if (pixelPair.first  < x0) x0 = pixelPair.first;
+                if (pixelPair.second < y0) y0 = pixelPair.second;
+                if (pixelPair.first  > x1) x1 = pixelPair.first;
+                if (pixelPair.second > y1) y1 = pixelPair.second;
+            }
+
+            for (int i = x0; i < x1; ++i) {
+                imagePPM[i][y0][0] = static_cast<unsigned char>(255);
+                imagePPM[i][y0][1] = static_cast<unsigned char>(0);
+                imagePPM[i][y0][2] = static_cast<unsigned char>(0);
+
+                imagePPM[i][y1][0] = static_cast<unsigned char>(255);
+                imagePPM[i][y1][1] = static_cast<unsigned char>(0);
+                imagePPM[i][y1][2] = static_cast<unsigned char>(0);
+            }
+
+            for (int i = y0; i < y1; ++i) {
+                imagePPM[x0][i][0] = static_cast<unsigned char>(255);
+                imagePPM[x0][i][1] = static_cast<unsigned char>(0);
+                imagePPM[x0][i][2] = static_cast<unsigned char>(0);
+
+                imagePPM[x1][i][0] = static_cast<unsigned char>(255);
+                imagePPM[x1][i][1] = static_cast<unsigned char>(0);
+                imagePPM[x1][i][2] = static_cast<unsigned char>(0);
+            }
         }
     }
 
-    for (const std::unique_ptr<BLLCHA013::ConnectedComponent>& component : connectedComponents ) {
-        for (const std::pair<int, int>& pixelPair : component->getPixels()) {
-            image[pixelPair.first][pixelPair.second] = static_cast<unsigned char>(255);
+    if (writeOutputPGM) {
+        // blank out image (reusing allocated image memory)
+        for (int i = 0; i < imageHeight; ++i) {
+            for (int j = 0; j < imageWidth; ++j) {
+                image[i][j] = static_cast<unsigned char>(0);
+            }
+        }
+
+        for (const std::unique_ptr<BLLCHA013::ConnectedComponent>& component : connectedComponents ) {
+            for (const std::pair<int, int>& pixelPair : component->getPixels()) {
+                image[pixelPair.first][pixelPair.second] = static_cast<unsigned char>(255);
+            }
         }
     }
 
-    std::ofstream out(outFileName, std::ios::binary);
-    out << "P5" << '\n';
-    out << "# Created by BLLCHA013 findcomp program" << '\n';
-    out << imageWidth << ' ' << imageHeight << '\n';
-    out << "255" << '\n';
+    bool badBit = false;
 
-    for (int i = 0; i < imageHeight; ++i) {
-       out.write(reinterpret_cast<char*>(image[i]), imageWidth);
+    if (writeOutputPGM) {
+        std::ofstream out(outFileName, std::ios::binary);
+        out << "P5" << '\n';
+        out << "# Created by BLLCHA013 findcomp program" << '\n';
+        out << imageWidth << ' ' << imageHeight << '\n';
+        out << "255" << '\n';
+
+        for (int i = 0; i < imageHeight; ++i) {
+           out.write(reinterpret_cast<char*>(image[i]), imageWidth);
+        }
+        out.close();
+        badBit = out.bad();
     }
-    out.close();
 
-    return out.bad();
+
+    if (doBoundingBoxes) {
+        std::ofstream out(outputPPMName, std::ios::binary);
+        out << "P6" << '\n';
+        out << "# Created by BLLCHA013 findcomp program" << '\n';
+        out << imageWidth << ' ' << imageHeight << '\n';
+        out << "255" << '\n';
+
+        for (int i = 0; i < imageHeight; ++i) {
+            for (int j = 0; j < imageWidth; ++j) {
+                out.write(reinterpret_cast<char*>(imagePPM[i][j]), 3);
+            }
+        }
+        out.close();
+        badBit = out.bad();
+    }
+
+    return !badBit;
 }
 
 int BLLCHA013::PGMimageProcessor::getComponentCount(void) const
