@@ -33,6 +33,9 @@ Note that the program will automatically determine whether a P5 or P6 input imag
 Please match the output file (-w) extenstion accordingly.
 The -b argument should always be provided with a .ppm extension.
 
+Here's a full example to exercise the program:
+./findcomp -t 180 -s 3 153468 -p -w output.pgm -b bounds.ppm chess.pgm
+
 Source file explanation:
 -----------------------
 PGMimageProcessor.h and ConnectedComponent.h are the header files containing declarations of methods and classes required in other files.
