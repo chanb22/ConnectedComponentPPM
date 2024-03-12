@@ -16,6 +16,20 @@ Example from this directory: ./findcomp -w output.pgm mona512.pgm
 To perform unit tests, run "make test" in this directory and execute the "testfindcomp" executable.
 Example from this directory: ./testfindcomp
 
+Command line arguments:
+-----------------------
+findcomp [options] <inputPGM/PPMfile>
+
+where <inputPGMfile> is a valid PGM P5 or PPM P6 image and valid options are:
+-s <int> <int> (-s min max) - set the min/max valid component size [default min=3, max="unlimited"]
+-t <int> - set threshold for component detection [default 128, must be between 0 and 255]
+-p - print out all component data and some additional information
+-w <outPGM/PPMfile> - write out retained components (thresholded image) to a new PGM/PPM file
+-b <PPMimagename> - write out PPM image with bounding boxes drawn over it showing where retained component locations
+
+Note that the program will automatically determine whether a P5 or P6 input image was provided.
+Please match the output file (-w) extenstion accordingly.
+The -b argument should always be provided with a .ppm extension.
 
 Source file explanation:
 -----------------------
