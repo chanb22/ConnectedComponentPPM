@@ -291,15 +291,14 @@ int BLLCHA013::PGMimageProcessor::extractComponents(unsigned char threshold, int
                     pixels.push_back(pixel);
 
                     for (int k = 0; k < 4; ++k) {
-                        int xNeighbour = pixel.first + xDirections[k];
-                        int yNeighbour = pixel.second + yDirections[k];
+                        int yNeighbour = pixel.first + yDirections[k];
+                        int xNeighbour = pixel.second + xDirections[k];
 
-                        if ((xNeighbour >= static_cast<unsigned char>(0)) && (xNeighbour < imageWidth)
-                        && (yNeighbour >= static_cast<unsigned char>(0)) && (yNeighbour < imageHeight)
-                        && (image[xNeighbour][yNeighbour] != static_cast<unsigned char>(0))
-                        && (image[xNeighbour][yNeighbour] >= threshold)) {
-                            bfsQueue.push({xNeighbour, yNeighbour});
-                            image[xNeighbour][yNeighbour] = static_cast<unsigned char>(0);
+                        if ((xNeighbour >= 0) && (xNeighbour < imageWidth) && (yNeighbour >= 0) && (yNeighbour < imageHeight)) {
+                            if ((image[yNeighbour][xNeighbour] != static_cast<unsigned char>(0)) && (image[yNeighbour][xNeighbour] >= threshold)) {
+                                bfsQueue.push({yNeighbour, xNeighbour});
+                                image[yNeighbour][xNeighbour] = static_cast<unsigned char>(0);
+                            }
                         }
                     }
                 }
@@ -312,7 +311,7 @@ int BLLCHA013::PGMimageProcessor::extractComponents(unsigned char threshold, int
         }
     }
 
-   return connectedComponents.size();
+    return connectedComponents.size();
 }
 
 int BLLCHA013::PGMimageProcessor::filterComponentsBySize(int minSize, int maxSize)
@@ -358,36 +357,36 @@ bool BLLCHA013::PGMimageProcessor::writeComponents(const std::string& outFileNam
 
     if (doBoundingBoxes) {
         for (const std::unique_ptr<BLLCHA013::ConnectedComponent>& component : connectedComponents ) {
-            int x0 = component->getPixels()[0].first;
-            int y0 = component->getPixels()[0].second;
-            int x1 = x0;
+            int y0 = component->getPixels()[0].first;
+            int x0 = component->getPixels()[0].second;
             int y1 = y0;
+            int x1 = x0;
 
             for (const std::pair<int, int>& pixelPair : component->getPixels()) {
-                if (pixelPair.first  < x0) x0 = pixelPair.first;
-                if (pixelPair.second < y0) y0 = pixelPair.second;
-                if (pixelPair.first  > x1) x1 = pixelPair.first;
-                if (pixelPair.second > y1) y1 = pixelPair.second;
+                if (pixelPair.first  < y0) y0 = pixelPair.first;
+                if (pixelPair.second < x0) x0 = pixelPair.second;
+                if (pixelPair.first  > y1) y1 = pixelPair.first;
+                if (pixelPair.second > x1) x1 = pixelPair.second;
             }
 
             for (int i = x0; i < x1; ++i) {
-                imagePPM[i][y0][0] = static_cast<unsigned char>(255);
-                imagePPM[i][y0][1] = static_cast<unsigned char>(0);
-                imagePPM[i][y0][2] = static_cast<unsigned char>(0);
+                imagePPM[y0][i][0] = static_cast<unsigned char>(255);
+                imagePPM[y0][i][1] = static_cast<unsigned char>(0);
+                imagePPM[y0][i][2] = static_cast<unsigned char>(0);
 
-                imagePPM[i][y1][0] = static_cast<unsigned char>(255);
-                imagePPM[i][y1][1] = static_cast<unsigned char>(0);
-                imagePPM[i][y1][2] = static_cast<unsigned char>(0);
+                imagePPM[y1][i][0] = static_cast<unsigned char>(255);
+                imagePPM[y1][i][1] = static_cast<unsigned char>(0);
+                imagePPM[y1][i][2] = static_cast<unsigned char>(0);
             }
 
             for (int i = y0; i < y1; ++i) {
-                imagePPM[x0][i][0] = static_cast<unsigned char>(255);
-                imagePPM[x0][i][1] = static_cast<unsigned char>(0);
-                imagePPM[x0][i][2] = static_cast<unsigned char>(0);
+                imagePPM[i][x0][0] = static_cast<unsigned char>(255);
+                imagePPM[i][x0][1] = static_cast<unsigned char>(0);
+                imagePPM[i][x0][2] = static_cast<unsigned char>(0);
 
-                imagePPM[x1][i][0] = static_cast<unsigned char>(255);
-                imagePPM[x1][i][1] = static_cast<unsigned char>(0);
-                imagePPM[x1][i][2] = static_cast<unsigned char>(0);
+                imagePPM[i][x1][0] = static_cast<unsigned char>(255);
+                imagePPM[i][x1][1] = static_cast<unsigned char>(0);
+                imagePPM[i][x1][2] = static_cast<unsigned char>(0);
             }
         }
     }
