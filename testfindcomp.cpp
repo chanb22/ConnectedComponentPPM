@@ -92,3 +92,38 @@ TEST_CASE("ConnectedComponent Unit Tests") {
 		REQUIRE(component2.getPixels()[0].second == 13);
 	}
 }
+
+TEST_CASE("PGMimageProcessor Unit Tests") {
+	SECTION("Input Image Battery-Test") {
+        BLLCHA013::PGMimageProcessor imageProcessor("testinput.pgm");
+
+        REQUIRE(imageProcessor.getComponentCount() == 0);
+        REQUIRE(imageProcessor.getLargestSize() == 0);
+        REQUIRE(imageProcessor.getSmallestSize() == (512 * 512));
+        REQUIRE(imageProcessor.getNumThresholdedPixels() == 0);
+
+        int numComponents = imageProcessor.extractComponents(128, 0);
+
+        REQUIRE(numComponents == 274);
+        REQUIRE(imageProcessor.getComponentCount() == 274);
+        REQUIRE(imageProcessor.getLargestSize() == 103542);
+        REQUIRE(imageProcessor.getSmallestSize() == 1);
+        REQUIRE(imageProcessor.getNumThresholdedPixels() == 141942);
+
+        int numRemainingComponents = imageProcessor.filterComponentsBySize(10, 100);
+
+        REQUIRE(numRemainingComponents == 120);
+        REQUIRE(imageProcessor.getComponentCount() == 120);
+        REQUIRE(imageProcessor.getLargestSize() == 83);
+        REQUIRE(imageProcessor.getSmallestSize() == 10);
+        REQUIRE(imageProcessor.getNumThresholdedPixels() == 3313);
+
+        bool writeSuccess = imageProcessor.writeComponents("testoutput.pgm", "");
+
+        REQUIRE(writeSuccess == true);
+        REQUIRE(imageProcessor.getComponentCount() == 120);
+        REQUIRE(imageProcessor.getLargestSize() == 83);
+        REQUIRE(imageProcessor.getSmallestSize() == 10);
+        REQUIRE(imageProcessor.getNumThresholdedPixels() == 3313);
+	}
+}
