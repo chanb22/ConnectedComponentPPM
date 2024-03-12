@@ -9,8 +9,6 @@ PGMimageProcessor header file
 
 #include "ConnectedComponent.h"
 
-#include <string>
-#include <vector>
 #include <memory>
 
 namespace BLLCHA013 {

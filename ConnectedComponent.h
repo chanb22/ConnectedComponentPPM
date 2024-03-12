@@ -17,15 +17,15 @@ namespace BLLCHA013 {
             std::vector<std::pair<int, int>> pixels;
         public:
             ConnectedComponent(); // default constructor
-            ConnectedComponent(int theID, const std::vector<std::pair<int, int>> &thePixels); // custom constructor
+            ConnectedComponent(int theID, const std::vector<std::pair<int, int>>& thePixels); // custom constructor
 
             ~ConnectedComponent(); // destructor
 
-            ConnectedComponent(const ConnectedComponent &c); // copy constructor
-            ConnectedComponent(ConnectedComponent &&c); // move constructor
+            ConnectedComponent(const ConnectedComponent& c); // copy constructor
+            ConnectedComponent(ConnectedComponent&& c); // move constructor
 
-            ConnectedComponent& operator=(const ConnectedComponent &rhs); // copy assignment operator
-            ConnectedComponent& operator=(ConnectedComponent &&rhs); // move assignment operator
+            ConnectedComponent& operator=(const ConnectedComponent& rhs); // copy assignment operator
+            ConnectedComponent& operator=(ConnectedComponent&& rhs); // move assignment operator
             
             int getNumPixels(void) const;
             int getID(void) const;
