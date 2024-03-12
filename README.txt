@@ -15,6 +15,8 @@ Example from this directory: ./findcomp -w output.pgm mona512.pgm
 
 To perform unit tests, run "make test" in this directory and execute the "testfindcomp" executable.
 Example from this directory: ./testfindcomp
+Note: for units tests to run, the file "testinput.pgm" must exist. It has been provided.
+Unit test values have been set to values expected after processing the provided testinput.pgm file.
 
 Command line arguments:
 -----------------------
