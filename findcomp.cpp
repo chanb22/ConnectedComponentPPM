@@ -87,6 +87,18 @@ int main (int argc, char *argv[]) {
     imageProcessor.extractComponents(threshold, minSize);
     imageProcessor.filterComponentsBySize(minSize, maxSize);
 
+    if (printComponentData) {
+        imageProcessor.printComponentDataAll();
+        
+        int numComponents = imageProcessor.getComponentCount();
+        int smallestComponentSize = imageProcessor.getSmallestSize();
+        int largestComponentSize = imageProcessor.getLargestSize();
+
+        std::cout << "Number of components: " << numComponents << '\n';
+        std::cout << "Smallest component size: " << smallestComponentSize << '\n';
+        std::cout << "Largest component size: " << largestComponentSize << '\n';
+    }
+
     if (writeOutputFile || doBoundingBoxes) {
         bool success = imageProcessor.writeComponents(outputFileName, outputPPMName);
         if (success) {

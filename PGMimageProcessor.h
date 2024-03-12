@@ -67,6 +67,8 @@ namespace BLLCHA013 {
             */
             void printComponentData(const ConnectedComponent& theComponent) const;
 
+            void printComponentDataAll(void) const;
+
             // return number of pixels above threshold
             int getNumThresholdedPixels(void) const;
     };

@@ -484,6 +484,13 @@ void BLLCHA013::PGMimageProcessor::printComponentData(const ConnectedComponent& 
    std::cout << theComponent.getID() << ' ' << theComponent.getNumPixels() << '\n';
 }
 
+void BLLCHA013::PGMimageProcessor::printComponentDataAll(void) const
+{
+    for (std::unique_ptr<BLLCHA013::ConnectedComponent> const &c : connectedComponents) {
+        printComponentData(*c.get());
+    }
+}
+
 int BLLCHA013::PGMimageProcessor::getNumThresholdedPixels(void) const
 {
     int numThresholdedPixels = 0;
