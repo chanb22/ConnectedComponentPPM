@@ -99,35 +99,35 @@ TEST_CASE("PGMimageProcessor Unit Tests") {
 	// Run a battery of tests on PGMimageProcessor.
 	// Check for expected state after each method call.
 	SECTION("Input Image Battery-Test") {
-        BLLCHA013::PGMimageProcessor imageProcessor("testinput.pgm");
+        BLLCHA013::PGMimageProcessor imageProcessor("chess.pgm");
 
         REQUIRE(imageProcessor.getComponentCount() == 0);
         REQUIRE(imageProcessor.getLargestSize() == 0);
-        REQUIRE(imageProcessor.getSmallestSize() == (512 * 512));
+        REQUIRE(imageProcessor.getSmallestSize() == (609 * 252));
         REQUIRE(imageProcessor.getNumThresholdedPixels() == 0);
 
-        int numComponents = imageProcessor.extractComponents(128, 0);
+        int numComponents = imageProcessor.extractComponents(180, 0);
 
-        REQUIRE(numComponents == 274);
-        REQUIRE(imageProcessor.getComponentCount() == 274);
-        REQUIRE(imageProcessor.getLargestSize() == 103542);
-        REQUIRE(imageProcessor.getSmallestSize() == 1);
-        REQUIRE(imageProcessor.getNumThresholdedPixels() == 141942);
+        REQUIRE(numComponents == 6);
+        REQUIRE(imageProcessor.getComponentCount() == 6);
+        REQUIRE(imageProcessor.getLargestSize() == 8010);
+        REQUIRE(imageProcessor.getSmallestSize() == 4340);
+        REQUIRE(imageProcessor.getNumThresholdedPixels() == 39389);
 
-        int numRemainingComponents = imageProcessor.filterComponentsBySize(10, 100);
+        int numRemainingComponents = imageProcessor.filterComponentsBySize(5000, 7000);
 
-        REQUIRE(numRemainingComponents == 120);
-        REQUIRE(imageProcessor.getComponentCount() == 120);
-        REQUIRE(imageProcessor.getLargestSize() == 83);
-        REQUIRE(imageProcessor.getSmallestSize() == 10);
-        REQUIRE(imageProcessor.getNumThresholdedPixels() == 3313);
+        REQUIRE(numRemainingComponents == 2);
+        REQUIRE(imageProcessor.getComponentCount() == 2);
+        REQUIRE(imageProcessor.getLargestSize() == 6537);
+        REQUIRE(imageProcessor.getSmallestSize() == 5778);
+        REQUIRE(imageProcessor.getNumThresholdedPixels() == 12315);
 
         bool writeSuccess = imageProcessor.writeComponents("testoutput.pgm", "");
 
         REQUIRE(writeSuccess == true);
-        REQUIRE(imageProcessor.getComponentCount() == 120);
-        REQUIRE(imageProcessor.getLargestSize() == 83);
-        REQUIRE(imageProcessor.getSmallestSize() == 10);
-        REQUIRE(imageProcessor.getNumThresholdedPixels() == 3313);
+        REQUIRE(imageProcessor.getComponentCount() == 2);
+        REQUIRE(imageProcessor.getLargestSize() == 6537);
+        REQUIRE(imageProcessor.getSmallestSize() == 5778);
+        REQUIRE(imageProcessor.getNumThresholdedPixels() == 12315);
 	}
 }
