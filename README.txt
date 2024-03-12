@@ -13,13 +13,21 @@ To compile this software, run make in this directory. The software must be compi
 To run, execute the findcomp executable with appropriate command line arguments (findcomp [options] <inputfile>)
 Example from this directory: ./findcomp -w output.pgm mona512.pgm
 
+To perform unit tests, run "make tests" in this directory and execute the "testfindcomp" executable.
+Example from this directory: ./testfindcomp
+
 
 Source file explanation:
 -----------------------
-PGMimageProcessor.h and ConnectedComponent.h are the header files containing declarations of methods and structs required in other files.
+PGMimageProcessor.h and ConnectedComponent.h are the header files containing declarations of methods and classes required in other files.
 
 PGMimageProcessor.cpp and ConnectedComponent.cpp are the implementation files, containing the methods needed to execute the program logic.
 They contain the bulk of the program logic.
 
 findcomp.cpp is the driver file, containing the main() method.
 It calls into methods defined in PGMimageProcessor.cpp which perform the bulk of the program logic.
+
+catch.hpp is the Catch unit testing framework, allowing for easier unit testing of code.
+
+testfindcomp.cpp is the unit testing driver file, containing unit tests for multiple methods.
+It tests the correctness of the program logic.
